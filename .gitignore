@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Build failure logs. One was committed once, which leaked a local home
+# directory path and recorded a broken toolchain as if it were the project's.
+*.log
+build_error.log

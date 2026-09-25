@@ -6,6 +6,14 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
+// Fixes the JDK the compiler runs on without naming a path. gradle.properties
+// used to pin org.gradle.java.home to one machine's /usr/lib/jvm layout, which
+// meant the build could not start anywhere else. Gradle resolves this against
+// whatever JDKs it can find, so the only requirement is that a 17 is installed.
+kotlin {
+    jvmToolchain(17)
+}
+
 android {
     namespace = "com.example.foodie"
     compileSdk = 34
