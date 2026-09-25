@@ -9,7 +9,6 @@ import com.example.foodie.domain.repository.LoginRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -52,14 +51,16 @@ class LoginViewModel @Inject constructor(
             }
             is LoginEvent.PerformLogin -> {
                 viewModelScope.launch {
-                    val registeredEmail = repository.userEmail.first()
-                    val registeredPassword = repository.userPassword.first()
-
-                    if (email.value.text == registeredEmail && password.value.text == registeredPassword && !registeredEmail.isNullOrEmpty()) {
-                        repository.toggleLoginState()
-                        event.onClick()
-                    } else if (email.value.text == "abcxyz@gmail.com" && password.value.text == "abcdef") {
-                        // Fallback for testing
+                    // The comparison happens in the repository, against a salted
+                    // hash. This used to read the stored password back and
+                    // compare strings here, which is why it had to be stored in
+                    // the clear.
+                    //
+                    // There was also a second branch accepting a fixed
+                    // email and password "for testing". It shipped in release
+                    // builds of a public repository, so anyone who read the
+                    // source could sign into anyone's installation.
+                    if (repository.verifyCredentials(email.value.text, password.value.text)) {
                         repository.toggleLoginState()
                         event.onClick()
                     } else {
