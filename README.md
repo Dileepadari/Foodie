@@ -1,81 +1,98 @@
 <div align="center">
-  
-# 🍔 Foodie App
 
-**A simple, easy-to-use food delivery app built entirely with Kotlin and Jetpack Compose on the principle of MVVM with Modern Android Architecture Components.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/adk_dev_logo_light.png">
+  <img src="./docs/assets/adk_dev_logo_dark.png" width="150" alt="ADK DEV" loading="lazy">
+</picture>
+
+# Foodie
+
+**A food delivery app built entirely in Kotlin and Jetpack Compose, on MVVM with modern Android architecture components.**
 
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin_1.9-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
 <br>
 ![DataStore](https://img.shields.io/badge/DataStore-4285F4?style=for-the-badge&logo=android&logoColor=white)
 ![Dagger Hilt](https://img.shields.io/badge/Dagger%20Hilt-000000?style=for-the-badge&logo=android&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge)
+
+<br>
+
+[![CI](https://github.com/Dileepadari/Foodie/actions/workflows/ci.yml/badge.svg)](https://github.com/Dileepadari/Foodie/actions/workflows/ci.yml)
+
+**[Developer documentation](./DEVDOC.md)** &middot; [Screens](#screens) &middot; [Getting started](#getting-started)
 
 </div>
 
 ---
 
-## 📌 Overview
+## Overview
 
-This project serves as a showcase for modern Android development practices, following an **MVVM** architecture and utilizing the latest Jetpack libraries. It features food item browsing, restaurant tracking, an interactive cart, and a fully customizable user interface.
+A showcase of modern Android practices: MVVM, Jetpack libraries throughout, and no XML layouts.
+It browses restaurants and dishes, tracks a cart with live pricing, keeps an order history, and
+persists the signed-in profile locally with DataStore.
 
----
-## ✨ Features
+The app ships a single light palette. There is no dark theme, so there is one set of screenshots
+rather than the usual pair.
 
-- **Restaurant & Food Browsing**: Browse through a curated list of restaurants and food items.
-- **Detailed Menus**: View detailed menus for each restaurant and track vegetarian/non-vegetarian options.
-- **Cart Management**: Add, remove, and track items in your cart with a dynamic price calculation.
-- **Order History**: View your past orders and easily reorder your favorite items.
-- **Search Logic**: Real-time filtering logic to easily search and find specific dishes and restaurants.
-- **Dynamic User Profile**: Register and log in securely, with your profile state persisted using DataStore.
+## Features
 
-## 📸 Application Previews
+- **Restaurant and food browsing**: a curated list of restaurants and dishes.
+- **Detailed menus**: per-restaurant menus, with vegetarian and non-vegetarian marked.
+- **Cart management**: add, remove and track items, with the bill recalculated as you go.
+- **Order history**: past orders, and reordering from them.
+- **Search**: real-time filtering across dishes and restaurants.
+- **Local profile**: register and sign in, with the session persisted in DataStore. The password
+  is stored as a salted PBKDF2 hash, never the password itself.
 
-Here is a glimpse of the app in action:
+## Screens
 
 | Onboarding | Login | Profile |
 | :---: | :---: | :---: |
-| <img src="screenshots/onboarding.png" width="250"/> | <img src="screenshots/login.png" width="250"/> | <img src="screenshots/profile.png" width="250"/> |
+| <img src="screenshots/onboarding.png" width="250" alt="Onboarding" loading="lazy"/> | <img src="screenshots/login.png" width="250" alt="Login" loading="lazy"/> | <img src="screenshots/profile.png" width="250" alt="Profile" loading="lazy"/> |
 
 | Home | Details | Cart |
 | :---: | :---: | :---: |
-| <img src="screenshots/home.png" width="250"/> | <img src="screenshots/details.png" width="250"/> | <img src="screenshots/cart.png" width="250"/> |
+| <img src="screenshots/home.png" width="250" alt="Home" loading="lazy"/> | <img src="screenshots/details.png" width="250" alt="Restaurant details" loading="lazy"/> | <img src="screenshots/cart.png" width="250" alt="Cart" loading="lazy"/> |
 
-## 🛠️ Architecture & Tech Stack
+## Architecture and tech stack
 
-This project leverages the **MVVM (Model-View-ViewModel)** architecture for great scalability and separation of concerns:
-* `presentation`: UI code and navigation setup for each individual page (Home, Search, Cart, Profile, etc.).
-* `domain`: Business logic, use cases, and repository interfaces.
-* `data`: Data sources, repository implementations, and local persistence.
+MVVM, in three source sets:
 
-### Technologies Used
+* `presentation`: Compose UI and navigation, one package per screen.
+* `domain`: models and repository interfaces.
+* `data`: repository implementations, the fake data source, and local persistence.
+
+### Built with
+
 * **UI**: [Jetpack Compose](https://developer.android.com/jetpack/compose)
-* **Local Persistence**: [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
-* **Concurrency**: [Coroutines & Flow](https://kotlinlang.org/docs/reference/coroutines-overview.html)
-* **Dependency Injection**: [Dagger Hilt](https://dagger.dev/hilt/)
-* **Navigation**: [Jetpack Compose Navigation](https://developer.android.com/jetpack/compose/navigation)
-* **Splash Screen**: [Splash API](https://developer.android.com/develop/ui/views/launch/splash-screen)
+* **Local persistence**: [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
+* **Concurrency**: [Coroutines and Flow](https://kotlinlang.org/docs/reference/coroutines-overview.html)
+* **Dependency injection**: [Dagger Hilt](https://dagger.dev/hilt/)
+* **Navigation**: [Compose Navigation](https://developer.android.com/jetpack/compose/navigation)
+* **Splash**: [Core SplashScreen](https://developer.android.com/develop/ui/views/launch/splash-screen)
 
-## 🚀 How to Run
+## Getting started
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Dileepadari/Foodie.git
-   ```
-2. **Open in Android Studio:**
-   Open Android Studio Beta 3 or above and select `File > Open`, then choose the cloned directory.
-3. **Build and Run:**
-   - Wait for Gradle to finish syncing.
-   - Select an emulator or connect a physical device.
-   - Click the **Run** ▶️ button in Android Studio, or run `./gradlew assembleDebug` from the command line.
+**You need a JDK 17 or newer.** Android Gradle Plugin 8.5 will not run on anything older, and
+the build no longer pins a JDK path, so Gradle uses whatever `JAVA_HOME` points at.
 
-## 📞 Contact
+```bash
+git clone https://github.com/Dileepadari/Foodie.git
+cd Foodie
+./gradlew assembleDebug
+```
 
-Wanna reach out to me? DM me at 👇
+Or open the directory in Android Studio, let Gradle sync, pick an emulator or device, and run.
 
-- Drop a mail to: adaridileep@gmail.com
-- My Portfolio: dileepadari.dev
+Full setup, the data model and the known gaps are in [DEVDOC.md](./DEVDOC.md).
 
-## 📄 License
+## Contact
 
-This project is distributed under the terms of the **MIT License**. See the [LICENSE](LICENSE.md) file for more information.
+- Email: adaridileep@gmail.com
+- Portfolio: [dileepadari.dev](https://dileepadari.dev)
+
+## License
+
+MIT. See [LICENSE.md](./LICENSE.md).
