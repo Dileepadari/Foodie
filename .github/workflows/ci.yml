@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch supersedes the run in flight.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and unit test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # AGP 8.5 requires the Gradle JVM to be 17 or newer. gradle.properties
+      # used to pin org.gradle.java.home to one machine's path instead, which
+      # is why this project would not build anywhere but that machine.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble the debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Lint
+        run: ./gradlew --no-daemon lintDebug
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+          if-no-files-found: ignore
+
+  hygiene:
+    name: Plain ASCII and no tracked build output
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No em dashes, emoji or arrows in tracked files
+        run: |
+          if git ls-files -z -- ':!*.png' ':!*.jpg' ':!*.webp' | xargs -0 grep -nP \
+            '[\x{2013}\x{2014}\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}\x{2190}-\x{21FF}\x{2B00}-\x{2BFF}]' \
+            --binary-files=without-match; then
+            echo "Found a forbidden character above."
+            exit 1
+          fi
+          echo "clean"
+
+      - name: No entity or escape forms of the same characters
+        run: |
+          if git ls-files -z -- ':!*.png' ':!*.jpg' ':!*.webp' | xargs -0 grep -nP \
+            '&(mdash|ndash|rarr|larr|harr|rArr|lArr|#821[123469]|#x201[34]|#8594|#8592|#x219[02]);' \
+            --binary-files=without-match; then
+            echo "Found an entity that renders as a forbidden character."
+            exit 1
+          fi
+          echo "clean"
+
+      # .gitignore does not stop git add -f, which is how build_error.log got
+      # committed in the first place - 30KB of a failed build, carrying a local
+      # home directory path.
+      - name: No build output or logs tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(build|\.gradle|\.cxx)/|\.log$|local\.properties$'; then
+            echo "Tracked path that should not be in the repository."
+            exit 1
+          fi
+          echo "clean"
+
+      # The credentials file must stay out of cloud backup and device transfer.
+      # Both rule files shipped as untouched Android Studio templates, which
+      # exclude nothing at all.
+      - name: The account store is excluded from backup
+        run: |
+          for f in app/src/main/res/xml/backup_rules.xml app/src/main/res/xml/data_extraction_rules.xml; do
+            grep -q 'exclude' "$f" || { echo "$f excludes nothing"; exit 1; }
+            grep -q 'datastore' "$f" || { echo "$f does not exclude the datastore"; exit 1; }
+          done
+          echo "clean"
+
+  readme-images:
+    name: Every README image exists
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Referenced screenshots are present
+        run: |
+          missing=0
+          for f in README.md README-light.md; do
+            [ -f "$f" ] || continue
+            while read -r path; do
+              [ -z "$path" ] && continue
+              if [ ! -f "$path" ]; then
+                echo "$f references a missing file: $path"
+                missing=1
+              fi
+            done < <(grep -oE '(screenshots|docs/screenshots)/[A-Za-z0-9/._-]+' "$f" | sort -u)
+          done
+          exit "$missing"
